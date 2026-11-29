@@ -56,6 +56,8 @@
 
 **[⬇ 下载 DesktopDock.exe](release/DesktopDock.exe)** · 约 66 KB · Windows 10 / 11 自带运行时，无需安装任何东西
 
+也可以下载打包好的 **[DesktopDock-v1.6.0.zip](release/DesktopDock-v1.6.0.zip)**（exe + 使用说明 + 使用必读，解压即用）
+
 在 Gitee / GitHub 页面点开 `release` 文件夹 → 点 `DesktopDock.exe` → 右上角「下载」即可（GitHub 是下载原始文件按钮）。
 
 1. 放到一个单独的文件夹里（`config.json` 和 `dock.log` 会生成在旁边）
