@@ -21,6 +21,15 @@
 
 ---
 
+## 预览
+
+<p align="center">
+  <img src="docs/images/panel.png" width="220" alt="侧边栏面板" />
+  &nbsp;&nbsp;&nbsp;&nbsp;
+  <img src="docs/images/tray-menu.png" width="200" alt="托盘右键菜单" />
+</p>
+
+> 左：侧边栏面板　·　右：托盘右键菜单
 
 ## 功能
 
@@ -53,8 +62,8 @@
 
 ```jsonc
 {
-  "PanelWidth": 330,          // 面板宽度
-  "CellSize": 96,             // 格子大小（图标大小 = 格子的 56%）
+  "PanelWidth": 328,          // 面板宽度（默认 328，随图标大小自动变化）
+  "CellSize": 84,             // 格子大小（默认 84，图标大小 = 格子的 56%）
   "Gap": 12,                  // 格子间距
 
   // 顶层顺序：图标与分组混排，可拖动调整
