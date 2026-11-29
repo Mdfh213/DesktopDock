@@ -8,7 +8,7 @@
 [![Build](https://img.shields.io/badge/build-csc.exe%20only-orange.svg)](#重新编译)
 [![Generated with](https://img.shields.io/badge/generated%20with-DeepSeek%20Harness-6D5EF8.svg)](#)
 
-轻量、简约的桌面侧边栏启动器。把图标收进屏幕左右两侧的抽屉里，鼠标贴边滑出，点一下就启动。
+轻量、简约的桌面侧边栏启动器。把图标收进屏幕左右两侧的抽屉里，鼠标贴边滑出，双击图标就启动。
 
 > **为游戏党与性能党而生。** 桌面干净，游戏不打扰。
 
