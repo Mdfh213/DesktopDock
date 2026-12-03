@@ -1096,8 +1096,8 @@ namespace DesktopDock
                     }
                     else if (d.IsBack)
                     {
-                        // 「返回」格：只有长按后才把图标移出分组，避免误移
-                        if (merge) PerformMerge(src, release);
+                        // 「返回」格：拖上去直接松手即移出分组（保持原有行为，不需要长按）
+                        PerformMerge(src, release);
                     }
                     else if (d.IsGroup)
                     {
