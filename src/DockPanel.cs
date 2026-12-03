@@ -270,7 +270,7 @@ namespace DesktopDock
             }
         }
         private const int HoverMs = 110;    // 悬停过渡时长
-        private const int MergeHoldMs = 1000;   // 长按多久才进入「合并」模式
+        private const int MergeHoldMs = 800;    // 长按多久才进入「合并」模式
         private readonly SolidBrush _alphaBrush = new SolidBrush(Color.Black);
         private int _press = -1;
         private Point _pressPt;
@@ -427,7 +427,7 @@ namespace DesktopDock
             TabStop = true;
             BackColor = Ui.PanelBg;
 
-            _mergeTimer.Interval = 120;
+            _mergeTimer.Interval = 80;
             _mergeTimer.Tick += MergeTick;
 
             // 鼠标贴住面板上下边缘时自动滚动（不依赖滚轮/焦点）
