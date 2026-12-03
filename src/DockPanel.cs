@@ -269,7 +269,8 @@ namespace DesktopDock
                 return _insertPen;
             }
         }
-        private const int HoverMs = 110;   // 悬停过渡时长
+        private const int HoverMs = 110;    // 悬停过渡时长
+        private const int MergeHoldMs = 1000;   // 长按多久才进入「合并」模式
         private readonly SolidBrush _alphaBrush = new SolidBrush(Color.Black);
         private int _press = -1;
         private Point _pressPt;
@@ -1029,7 +1030,7 @@ namespace DesktopDock
             Cell c = _cells[_hover];
             bool valid = c.IsGroup || (c.Item != null && !c.IsBack);
             if (!valid) { _mergeMode = false; return; }
-            if (!_mergeMode && Environment.TickCount - _hoverSince > 620)
+            if (!_mergeMode && Environment.TickCount - _hoverSince > MergeHoldMs)
             {
                 _mergeMode = true;
                 _insertCell = -1;
@@ -1089,10 +1090,26 @@ namespace DesktopDock
                     Cell d = _cells[release];
                     // 落点落在左半边 = 插到前面，右半边 = 插到后面
                     _insertBefore = e.Location.X < d.Bounds.Left + d.Bounds.Width / 2;
-                    if (s.IsGroup && d.IsGroup) PerformInsert(src, release);   // 分组之间调整顺序
-                    else if (s.IsGroup) PerformInsert(src, release);           // 分组拖到任何格子上＝插入
-                    else if (merge || d.IsGroup || d.IsBack) PerformMerge(src, release);
-                    else PerformInsert(src, release);
+                    if (s.IsGroup)
+                    {
+                        PerformInsert(src, release);          // 分组拖到任何格子上＝按顺序插入
+                    }
+                    else if (d.IsBack)
+                    {
+                        // 「返回」格：只有长按后才把图标移出分组，避免误移
+                        if (merge) PerformMerge(src, release);
+                    }
+                    else if (d.IsGroup)
+                    {
+                        // 拖到分组格子上：长按够了才加入，否则只按顺序插入到它旁边
+                        if (merge) PerformMerge(src, release);
+                        else PerformInsert(src, release);
+                    }
+                    else if (d.Item != null)
+                    {
+                        if (merge) PerformMerge(src, release);   // 长按＝合并成分组
+                        else PerformInsert(src, release);        // 直接松手＝插入排序
+                    }
                 }
                 Invalidate();
             }

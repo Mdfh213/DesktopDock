@@ -10,7 +10,7 @@ namespace DesktopDock
     {
         private static Mutex _mutex;
         public static bool Demo;
-        public const string Version = "1.7.0";
+        public const string Version = "1.7.1";
 
         [STAThread]
         private static void Main(string[] args)
