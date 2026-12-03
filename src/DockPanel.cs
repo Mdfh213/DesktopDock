@@ -260,6 +260,8 @@ namespace DesktopDock
         private Point _pressPt;
         private bool _dragging;
         private int _dragIndex = -1;
+        private int _insertCell = -1;      // 拖拽时预计插入到的格子
+        private bool _insertBefore;        // 插在该格子之前还是之后
         private Point _cursor;
         private int _cellSize;
 
@@ -493,6 +495,7 @@ namespace DesktopDock
                 {
                     _dragging = false;
                     _dragIndex = -1;
+                      _insertCell = -1;
                     _mergeMode = false;
                     _mergeTimer.Stop();
                     Log.Debug("拖拽状态已强制清理");
@@ -514,6 +517,8 @@ namespace DesktopDock
                 if (_maxScroll <= 0) return;
                 if (nearTop) ScrollBy(-Ui.Px(26));
                 else if (nearBottom) ScrollBy(Ui.Px(26));
+                // 滚动后格子坐标变了，按新坐标重算插入提示
+                UpdateInsertHint(_cursor, HitTest(_cursor));
                 return;
             }
 
@@ -733,6 +738,19 @@ namespace DesktopDock
                 int alpha = isDragSource ? 90 : 255;
                 if (_cells[i].Missing && alpha > 120) alpha = 120;   // 失效的快捷方式变暗
                 DrawCell(g, i, alpha);
+            }
+
+            // 拖拽时的插入位置提示（虚线竖条）：松手后会插入到这里，其余图标后移
+            if (_dragging && !_mergeMode && _insertCell >= 0 && _insertCell < _cells.Count)
+            {
+                Rectangle tc = _cells[_insertCell].Bounds;
+                int ix = _insertBefore ? tc.Left - Ui.Px(4) : tc.Right + Ui.Px(4);
+                using (Pen pen = new Pen(Ui.Accent, Math.Max(2f, Ui.Pxf(2))))
+                {
+                    pen.DashStyle = DashStyle.Dash;
+                    pen.DashPattern = new float[] { 2.5f, 2.5f };
+                    g.DrawLine(pen, ix, tc.Top + Ui.Px(8), ix, tc.Bottom - Ui.Px(8));
+                }
             }
 
             if (_dragging && dragItem != null)
@@ -971,10 +989,30 @@ namespace DesktopDock
             }
             else if (_dragging)
             {
+                UpdateInsertHint(e.Location, hit);
                 Invalidate();
             }
         }
 
+        /// <summary>根据光标在目标格子里的左右半边，决定插到它前面还是后面。</summary>
+        private void UpdateInsertHint(Point p, int hit)
+        {
+            if (_mergeMode || hit < 0 || hit == _dragIndex || hit >= _cells.Count)
+            {
+                _insertCell = -1;
+                return;
+            }
+            Cell c = _cells[hit];
+            if (c.IsAdd || c.IsBack) { _insertCell = -1; return; }
+
+            bool before = p.X < c.Bounds.Left + c.Bounds.Width / 2;
+            if (hit != _insertCell || before != _insertBefore)
+            {
+                _insertCell = hit;
+                _insertBefore = before;
+                Invalidate();
+            }
+        }
         private void MergeTick(object sender, EventArgs e)
         {
             if (!_dragging || _hover < 0 || _hover == _dragIndex) { _mergeMode = false; return; }
@@ -984,6 +1022,7 @@ namespace DesktopDock
             if (!_mergeMode && Environment.TickCount - _hoverSince > 620)
             {
                 _mergeMode = true;
+                _insertCell = -1;
                 Invalidate();
             }
         }
@@ -1027,6 +1066,7 @@ namespace DesktopDock
             if (_dragging)
             {
                 _dragging = false;
+                _insertCell = -1;
                 _mergeTimer.Stop();
                 int src = _dragIndex;
                 _dragIndex = -1;
@@ -1037,10 +1077,12 @@ namespace DesktopDock
                 {
                     Cell s = _cells[src];
                     Cell d = _cells[release];
-                    if (s.IsGroup && d.IsGroup) PerformSwap(src, release);   // 分组之间换位置
-                    else if (s.IsGroup) PerformSwap(src, release);           // 分组拖到任何格子上＝换位
+                    // 落点落在左半边 = 插到前面，右半边 = 插到后面
+                    _insertBefore = e.Location.X < d.Bounds.Left + d.Bounds.Width / 2;
+                    if (s.IsGroup && d.IsGroup) PerformInsert(src, release);   // 分组之间调整顺序
+                    else if (s.IsGroup) PerformInsert(src, release);           // 分组拖到任何格子上＝插入
                     else if (merge || d.IsGroup || d.IsBack) PerformMerge(src, release);
-                    else PerformSwap(src, release);
+                    else PerformInsert(src, release);
                 }
                 Invalidate();
             }
@@ -1082,37 +1124,46 @@ namespace DesktopDock
         }
 
         /// <summary>拖到另一个格子上（未长按）＝交换位置。图标与分组可以互相换位。</summary>
-        private void PerformSwap(int src, int dst)
+        /// <summary>把 src 插到 dst 的前/后，其余图标顺移（手机桌面式），而不是互换两个位置。</summary>
+        private void PerformInsert(int src, int dst)
         {
             Cell s = _cells[src];
             Cell d = _cells[dst];
             if (s.IsAdd || d.IsAdd || s.IsBack || d.IsBack) return;
 
-            int ia = _group.Length == 0 ? Cfg.IndexOfToken(TokenOf(s)) : -1;
-            int ib = _group.Length == 0 ? Cfg.IndexOfToken(TokenOf(d)) : -1;
-
-            if (ia >= 0 && ib >= 0 && ia != ib)
+            if (_group.Length == 0)
             {
-                // 顶层：直接在统一顺序表里对调，支持 图标↔图标 / 图标↔分组 / 分组↔分组
-                string tmp = Cfg.Order[ia];
-                Cfg.Order[ia] = Cfg.Order[ib];
-                Cfg.Order[ib] = tmp;
+                // 顶层：统一顺序表里"删掉再插入"
+                string st = TokenOf(s);
+                string dt = TokenOf(d);
+                if (st == null || dt == null || st == dt) return;
+
+                int ia = Cfg.IndexOfToken(st);
+                if (ia < 0) return;
+                Cfg.Order.RemoveAt(ia);
+
+                int ib = Cfg.IndexOfToken(dt);          // 删除后重新定位目标
+                if (ib < 0) return;
+                Cfg.Order.Insert(_insertBefore ? ib : ib + 1, st);
+
                 ConfigStore.Save(Cfg);
                 _mgr.RefreshPanels();
-                Log.Write("换位: " + tmp + " <-> " + Cfg.Order[ia]);
+                Log.Write("插入: " + st + (_insertBefore ? " 到 " + dt + " 前" : " 到 " + dt + " 后"));
                 return;
             }
 
-            // 分组内部：交换 Items 里的先后
+            // 分组内部：调整 Items 里的先后
             if (s.Item == null || d.Item == null) return;
             if (s.Item.Group != d.Item.Group) return;
 
             int ix = Cfg.Items.IndexOf(s.Item);
-            int iy = Cfg.Items.IndexOf(d.Item);
-            if (ix < 0 || iy < 0 || ix == iy) return;
+            if (ix < 0) return;
+            Cfg.Items.RemoveAt(ix);
 
-            Cfg.Items[ix] = d.Item;
-            Cfg.Items[iy] = s.Item;
+            int iy = Cfg.Items.IndexOf(d.Item);
+            if (iy < 0) return;
+            Cfg.Items.Insert(_insertBefore ? iy : iy + 1, s.Item);
+
             ConfigStore.Save(Cfg);
             _mgr.RefreshPanels();
         }

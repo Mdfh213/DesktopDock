@@ -1,9 +1,9 @@
 # DesktopDock · 桌面侧边栏
 
-[![Version](https://img.shields.io/badge/version-1.6.0-blue.svg)](#)
+[![Version](https://img.shields.io/badge/version-1.7.0-blue.svg)](#)
 [![Platform](https://img.shields.io/badge/platform-Windows%2010%20%2F%2011-0078D4.svg)](#)
 [![License](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
-[![Size](https://img.shields.io/badge/size-66%20KB-lightgrey.svg)](#)
+[![Size](https://img.shields.io/badge/size-68%20KB-lightgrey.svg)](#)
 [![Dependencies](https://img.shields.io/badge/dependencies-none-success.svg)](#)
 [![Build](https://img.shields.io/badge/build-csc.exe%20only-orange.svg)](#重新编译)
 [![Generated with](https://img.shields.io/badge/generated%20with-DeepSeek%20Harness-6D5EF8.svg)](#)
@@ -12,7 +12,7 @@
 
 > **为游戏党与性能党而生。** 桌面干净，游戏不打扰。
 
-**单文件 · 零依赖 · 约 66 KB · 免安装 · 只用系统自带的 `csc.exe` 就能编译**
+**单文件 · 零依赖 · 约 68 KB · 免安装 · 只用系统自带的 `csc.exe` 就能编译**
 
 > 本项目由 **DeepSeek Harness（DSH）** 辅助生成并持续迭代：代码、文档与版本发布均由 DSH 会话完成，使用者负责提出需求与验收。
 
@@ -41,7 +41,7 @@
 | **全屏自动挂起** | 检测到全屏应用（游戏/视频）时自动隐藏自身，全屏结束后自动恢复 |
 | **截图时保持显示** | 截图工具在前台时不会被当成全屏应用，侧边栏反而保持展开，方便一起截进去 |
 | **手机式分组** | 拖到另一个图标上**长按 0.6 秒**松手，即合并成"文件夹格子"，双击进入 |
-| **图标换位** | 拖到另一个图标上松手（不长按）＝两者**交换位置**，顺序存入配置 |
+| **插入式排序** | 拖到另一个图标上松手（不长按）＝**插入**到该位置，后面的图标顺移；拖动时右侧显示虚线插入位 |
 | **双击打开** | 单击只选中，**双击**图标才启动程序（避免误触），分组同样双击进入 |
 | **图标与分组可混排** | 顶层是一个统一顺序表：把**分组**拖到任意图标上即可互换位置，图标↔图标、图标↔分组、分组↔分组都支持 |
 | **拖拽时自动滚动** | 拖动图标时鼠标贴住上/下边缘，面板会自动滚动，方便拖到看不见的位置 |
@@ -56,9 +56,9 @@
 
 ### 方式一：直接下载可执行文件（推荐）
 
-**[⬇ 下载 DesktopDock.exe](release/DesktopDock.exe)** · 约 66 KB · Windows 10 / 11 自带运行时，无需安装任何东西
+**[⬇ 下载 DesktopDock.exe](release/DesktopDock.exe)** · 约 68 KB · Windows 10 / 11 自带运行时，无需安装任何东西
 
-也可以下载打包好的 **[DesktopDock-v1.6.0.zip](release/DesktopDock-v1.6.0.zip)**（exe + 使用说明 + 使用必读，解压即用）
+也可以下载打包好的 **[DesktopDock-v1.7.0.zip](release/DesktopDock-v1.7.0.zip)**（exe + 使用说明 + 使用必读，解压即用）
 
 在 Gitee / GitHub 页面点开 `release` 文件夹 → 点 `DesktopDock.exe` → 右上角「下载」即可（GitHub 是下载原始文件按钮）。
 
@@ -79,7 +79,7 @@
 1. 双击 `DesktopDock.exe`
 2. 首次运行会自动扫描桌面（用户桌面 + 公共桌面）里所有 `.lnk` / `.url` / `.exe`，生成 `config.json`
 3. 鼠标顶到屏幕左边缘 → 侧边栏滑出 → 双击图标即可启动程序
-4. **排序 / 合并图标**：按住图标拖到另一个图标上**直接松手 = 交换位置**；按住**停留约 0.6 秒**（target 出现蓝色高亮边框）再松手 = 合并为新分组；拖到已有分组格子上 = 加入该分组
+4. **排序 / 合并图标**：按住图标拖到目标位置**直接松手 = 插入**（其余图标顺移，拖动时显示虚线插入位）；按住**停留约 0.6 秒**（target 出现蓝色高亮边框）再松手 = 合并为新分组；拖到已有分组格子上 = 加入该分组
 5. **右键格子**：打开 / 打开所在位置 / 重命名 / 移出分组 / 删除；分组格子还有重命名、解散
 
 ## 配置（`config.json`，与 exe 同目录）
