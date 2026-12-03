@@ -254,6 +254,21 @@ namespace DesktopDock
         private readonly Timer _hoverTimer = new Timer();
         private readonly SolidBrush _hoverBrush = new SolidBrush(Color.Black);
         private int _lastHoverTick;
+        private static Pen _insertPen;
+        /// <summary>插入位虚线画笔（共享实例，首次使用时按 DPI 创建）。</summary>
+        private static Pen InsertPen
+        {
+            get
+            {
+                if (_insertPen == null)
+                {
+                    _insertPen = new Pen(Ui.Accent, Math.Max(2f, Ui.Pxf(2)));
+                    _insertPen.DashStyle = DashStyle.Dash;
+                    _insertPen.DashPattern = new float[] { 2.5f, 2.5f };
+                }
+                return _insertPen;
+            }
+        }
         private const int HoverMs = 110;   // 悬停过渡时长
         private readonly SolidBrush _alphaBrush = new SolidBrush(Color.Black);
         private int _press = -1;
@@ -745,12 +760,7 @@ namespace DesktopDock
             {
                 Rectangle tc = _cells[_insertCell].Bounds;
                 int ix = _insertBefore ? tc.Left - Ui.Px(4) : tc.Right + Ui.Px(4);
-                using (Pen pen = new Pen(Ui.Accent, Math.Max(2f, Ui.Pxf(2))))
-                {
-                    pen.DashStyle = DashStyle.Dash;
-                    pen.DashPattern = new float[] { 2.5f, 2.5f };
-                    g.DrawLine(pen, ix, tc.Top + Ui.Px(8), ix, tc.Bottom - Ui.Px(8));
-                }
+                g.DrawLine(InsertPen, ix, tc.Top + Ui.Px(8), ix, tc.Bottom - Ui.Px(8));
             }
 
             if (_dragging && dragItem != null)

@@ -3,7 +3,7 @@
 [![Version](https://img.shields.io/badge/version-1.7.0-blue.svg)](#)
 [![Platform](https://img.shields.io/badge/platform-Windows%2010%20%2F%2011-0078D4.svg)](#)
 [![License](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
-[![Size](https://img.shields.io/badge/size-68%20KB-lightgrey.svg)](#)
+[![Size](https://img.shields.io/badge/size-67%20KB-lightgrey.svg)](#)
 [![Dependencies](https://img.shields.io/badge/dependencies-none-success.svg)](#)
 [![Build](https://img.shields.io/badge/build-csc.exe%20only-orange.svg)](#重新编译)
 [![Generated with](https://img.shields.io/badge/generated%20with-DeepSeek%20Harness-6D5EF8.svg)](#)
@@ -12,7 +12,7 @@
 
 > **为游戏党与性能党而生。** 桌面干净，游戏不打扰。
 
-**单文件 · 零依赖 · 约 68 KB · 免安装 · 只用系统自带的 `csc.exe` 就能编译**
+**单文件 · 零依赖 · 约 67 KB · 免安装 · 只用系统自带的 `csc.exe` 就能编译**
 
 > 本项目由 **DeepSeek Harness（DSH）** 辅助生成并持续迭代：代码、文档与版本发布均由 DSH 会话完成，使用者负责提出需求与验收。
 
@@ -56,7 +56,7 @@
 
 ### 方式一：直接下载可执行文件（推荐）
 
-**[⬇ 下载 DesktopDock.exe](release/DesktopDock.exe)** · 约 68 KB · Windows 10 / 11 自带运行时，无需安装任何东西
+**[⬇ 下载 DesktopDock.exe](release/DesktopDock.exe)** · 约 67 KB · Windows 10 / 11 自带运行时，无需安装任何东西
 
 也可以下载打包好的 **[DesktopDock-v1.7.0.zip](release/DesktopDock-v1.7.0.zip)**（exe + 使用说明 + 使用必读，解压即用）
 
