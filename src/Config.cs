@@ -23,6 +23,9 @@ namespace DesktopDock
         public int PanelWidth { get; set; }
         public int CellSize { get; set; }
         public int Gap { get; set; }
+
+        /// <summary>启用哪一侧的触发热区：both / left / right。</summary>
+        public string Edge { get; set; }
         public List<DockItem> Items { get; set; }
 
         /// <summary>
@@ -39,6 +42,7 @@ namespace DesktopDock
             PanelWidth = 328;
             CellSize = 84;
             Gap = 12;
+            Edge = "both";
             Items = new List<DockItem>();
             Order = new List<string>();
             GroupOrder = new List<string>();
@@ -49,6 +53,7 @@ namespace DesktopDock
             if (PanelWidth < 220 || PanelWidth > 640) PanelWidth = 328;
             if (CellSize < 56 || CellSize > 160) CellSize = 84;
             if (Gap < 4 || Gap > 40) Gap = 12;
+            if (Edge != "left" && Edge != "right") Edge = "both";
             if (Items == null) Items = new List<DockItem>();
 
             Dictionary<string, bool> usedIds = new Dictionary<string, bool>();

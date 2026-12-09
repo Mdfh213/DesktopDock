@@ -146,16 +146,25 @@ namespace DesktopDock
         /// 指针推到屏幕边缘时系统会把它夹在 0 / 最大值，所以这已经是最小且好用的宽度。
         /// </summary>
         /// <summary>右边缘顶部死区高度（逻辑像素），约等于浏览器关闭按钮那一栏。</summary>
-        private const int RightTopDeadPx = 44;
+        public const int RightTopDeadPx = 44;
 
-        public bool CursorInHotBand(Point p)
+        /// <summary>纯几何判定：不依赖面板实例，界面被释放后依然能检测到热区。</summary>
+        public static bool IsHotBand(Screen scr, bool left, Point p)
         {
-            Rectangle sb = _screen.Bounds;
+            Rectangle sb = scr.Bounds;
             if (p.Y < sb.Top || p.Y >= sb.Bottom) return false;
-            if (_left) return p.X <= sb.Left;
+            if (left) return p.X <= sb.Left;
             // 右上角留一段死区：往窗口右上角的 ✕ 上挪鼠标时不会弹出侧边栏
             if (p.Y < sb.Top + Ui.Px(RightTopDeadPx)) return false;
             return p.X >= sb.Right - 1;
+        }
+
+        public bool CursorInHotBand(Point p) { return IsHotBand(_screen, _left, p); }
+
+        /// <summary>这个面板是否对应指定的屏幕与朝向。</summary>
+        public bool Matches(Screen scr, bool left)
+        {
+            return _left == left && _screen.Bounds.Equals(scr.Bounds);
         }
 
         /// <summary>配置改变后（例如图标大小）重新布局面板。</summary>

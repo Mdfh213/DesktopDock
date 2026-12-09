@@ -1,9 +1,9 @@
 # DesktopDock · 桌面侧边栏
 
-[![Version](https://img.shields.io/badge/version-1.7.1-blue.svg)](#)
+[![Version](https://img.shields.io/badge/version-1.8.0-blue.svg)](#)
 [![Platform](https://img.shields.io/badge/platform-Windows%2010%20%2F%2011-0078D4.svg)](#)
 [![License](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
-[![Size](https://img.shields.io/badge/size-67%20KB-lightgrey.svg)](#)
+[![Size](https://img.shields.io/badge/size-69%20KB-lightgrey.svg)](#)
 [![Dependencies](https://img.shields.io/badge/dependencies-none-success.svg)](#)
 [![Build](https://img.shields.io/badge/build-csc.exe%20only-orange.svg)](#重新编译)
 [![Generated with](https://img.shields.io/badge/generated%20with-DeepSeek%20Harness-6D5EF8.svg)](#)
@@ -12,7 +12,7 @@
 
 > **为游戏党与性能党而生。** 桌面干净，游戏不打扰。
 
-**单文件 · 零依赖 · 约 67 KB · 免安装 · 只用系统自带的 `csc.exe` 就能编译**
+**单文件 · 零依赖 · 约 69 KB · 免安装 · 只用系统自带的 `csc.exe` 就能编译**
 
 > 本项目由 **DeepSeek Harness（DSH）** 辅助生成并持续迭代：代码、文档与版本发布均由 DSH 会话完成，使用者负责提出需求与验收。
 
@@ -47,18 +47,19 @@
 | **拖拽时自动滚动** | 拖动图标时鼠标贴住上/下边缘，面板会自动滚动，方便拖到看不见的位置 |
 | **滚动** | 三种方式：滚轮 / 鼠标贴住面板上边缘或下边缘自动滚 / 点右上 ▲、右下 ▼ 翻页 |
 | **添加文件/文件夹/系统位置** | 「+ 添加」支持多选快捷方式、文件夹，以及此电脑 / 控制面板 / 回收站 / 用户文件夹 / 网络 |
-| **托盘常驻** | 图标大小、重扫桌面、开机自启、查看日志、退出 |
+| **托盘常驻** | 图标大小、启用的边缘、重扫桌面、开机自启、查看日志、退出 |
 | **内存自动回收** | 全屏/游戏挂起时、以及面板闲置 90 秒后，释放图标缓存并把工作集还给系统 |
 | **悬停微动效** | 鼠标移过图标时轻微放大 6% 并淡入底色，110ms 缓动 |
+| **单侧启用** | 可只启用左侧或右侧的热区（托盘右键 → 启用的边缘） |
 | **高 DPI 适配** | 按系统缩放自动放大，分辨率/缩放变化后自动重排 |
 
 ## 下载与使用
 
 ### 方式一：直接下载可执行文件（推荐）
 
-**[⬇ 下载 DesktopDock.exe](release/DesktopDock.exe)** · 约 67 KB · Windows 10 / 11 自带运行时，无需安装任何东西
+**[⬇ 下载 DesktopDock.exe](release/DesktopDock.exe)** · 约 69 KB · Windows 10 / 11 自带运行时，无需安装任何东西
 
-也可以下载打包好的 **[DesktopDock-v1.7.1.zip](release/DesktopDock-v1.7.1.zip)**（exe + 使用说明 + 使用必读，解压即用）
+也可以下载打包好的 **[DesktopDock-v1.8.0.zip](release/DesktopDock-v1.8.0.zip)**（exe + 使用说明 + 使用必读，解压即用）
 
 在 Gitee / GitHub 页面点开 `release` 文件夹 → 点 `DesktopDock.exe` → 右上角「下载」即可（GitHub 是下载原始文件按钮）。
 
@@ -89,6 +90,7 @@
   "PanelWidth": 328,          // 面板宽度（默认 328，随图标大小自动变化）
   "CellSize": 84,             // 格子大小（默认 84，图标大小 = 格子的 56%）
   "Gap": 12,                  // 格子间距
+  "Edge": "both",             // 启用哪一侧热区：both / left / right
 
   // 顶层顺序：图标与分组混排，可拖动调整
   // "i:<Id>" = 普通图标，"g:<分组名>" = 分组格子

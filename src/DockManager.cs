@@ -19,6 +19,7 @@ namespace DesktopDock
         private readonly Timer _hotTimer = new Timer();
         private readonly Timer _dispTimer = new Timer();
         private readonly Timer _trimTimer = new Timer();   // 面板长时间隐藏后回收内存
+        private int _idleSince;                            // 面板收起的时间点（用于 5 分钟后释放界面）
         private string _dispSignature = "";
         private NotifyIcon _tray;
         private RawWheelSource _rawWheel;
@@ -107,12 +108,16 @@ namespace DesktopDock
         private void BuildUi()
         {
             Screen[] screens = Screen.AllScreens;
+            bool wantLeft = Cfg.Edge != "right";
+            bool wantRight = Cfg.Edge != "left";
             for (int s = 0; s < screens.Length; s++)
             {
                 Screen scr = screens[s];
                 for (int side = 0; side < 2; side++)
                 {
                     bool left = side == 0;
+                    if (left && !wantLeft) continue;
+                    if (!left && !wantRight) continue;
                     EdgeZone zone = new EdgeZone(left, scr);
                     DockPanel panel = new DockPanel(scr, left, this);
                     zone.Hot += MakeHotHandler(panel);
@@ -191,6 +196,15 @@ namespace DesktopDock
 
         private void DispTick(object sender, EventArgs e)
         {
+            // 面板收起满 5 分钟仍没人用 → 释放所有窗口，把内存降到最低
+            if (_panels.Count > 0 && _idleSince != 0 && !_suspended
+                && Environment.TickCount - _idleSince > 300000)
+            {
+                bool showing = false;
+                for (int i = 0; i < _panels.Count; i++) if (_panels[i].IsShowingPanel) { showing = true; break; }
+                if (!showing) { _idleSince = 0; ReleaseUi("空闲 5 分钟"); }
+            }
+
             string sig = ScreenSignature();
             if (sig == _dispSignature) return;
             _dispSignature = sig;
@@ -251,6 +265,27 @@ namespace DesktopDock
         {
             if (_suspended) return;
             Point p = Cursor.Position;
+
+            // 界面被释放（长时间空闲）时，先用几何判定命中，命中后再重建
+            if (_panels.Count == 0)
+            {
+                Screen scr; bool left;
+                if (!HotBandHit(p, out scr, out left)) return;
+                if (!left && p.X >= scr.Bounds.Right - 1) Log.Debug("hot hit right edge at " + p);
+                try { EnsureUi(); }
+                catch (Exception ex) { Log.Write("重建界面失败: " + ex.Message); return; }
+                for (int i = 0; i < _panels.Count; i++)
+                {
+                    if (_panels[i].Matches(scr, left))
+                    {
+                        ShowOnly(_panels[i]);
+                        _panels[i].ShowPanel();
+                        return;
+                    }
+                }
+                return;
+            }
+
             for (int i = 0; i < _panels.Count; i++)
             {
                 if (_panels[i].CursorInHotBand(p))
@@ -265,7 +300,51 @@ namespace DesktopDock
             }
         }
 
+        /// <summary>几何判定：鼠标是否在"已启用那一侧"的热区里。</summary>
+        private bool HotBandHit(Point p, out Screen scr, out bool left)
+        {
+            scr = Screen.FromPoint(p);
+            left = false;
+            if (Cfg.Edge != "right" && DockPanel.IsHotBand(scr, true, p)) { left = true; return true; }
+            if (Cfg.Edge != "left" && DockPanel.IsHotBand(scr, false, p)) return true;
+            return false;
+        }
+
+        /// <summary>界面被释放后按需重建。</summary>
+        private void EnsureUi()
+        {
+            if (_panels.Count > 0) return;
+            BuildUi();
+            _idleSince = 0;
+            Log.Write("界面已重建: zones=" + _zones.Count + " panels=" + _panels.Count);
+        }
+
+        /// <summary>释放所有窗口，只留托盘与轮询（内存占用最低的状态）。</summary>
+        private void ReleaseUi(string reason)
+        {
+            if (_panels.Count == 0 && _zones.Count == 0) return;
+            for (int i = 0; i < _panels.Count; i++) { try { _panels[i].Dispose(); } catch { } }
+            for (int i = 0; i < _zones.Count; i++) { try { _zones[i].Dispose(); } catch { } }
+            _panels.Clear();
+            _zones.Clear();
+            ReleaseMemory("释放界面: " + reason);
+        }
+
         /// <summary>滚轮：只作用于鼠标所在、且正在显示的面板。</summary>
+        private void AddEdgeSide(ToolStripMenuItem parent, string label, string value)
+        {
+            ToolStripMenuItem mi = new ToolStripMenuItem(label);
+            mi.Tag = value;
+            mi.Click += delegate
+            {
+                if (Cfg.Edge == value) return;
+                Cfg.Edge = value;
+                ConfigStore.Save(Cfg);
+                Log.Write("启用的边缘 = " + value);
+                try { RebuildUi(); } catch (Exception ex) { Log.Write("重建失败: " + ex.Message); }
+            };
+            parent.DropDownItems.Add(mi);
+        }
         private void AddSizeItem(ToolStripMenuItem parent, string label, int size)
         {
             ToolStripMenuItem mi = new ToolStripMenuItem(label);
@@ -323,6 +402,7 @@ namespace DesktopDock
         /// <summary>面板收起后开始计时，若 90 秒内没再打开就回收内存。</summary>
         public void ScheduleIdleTrim()
         {
+            _idleSince = Environment.TickCount;
             if (_suspended) return;              // 挂起时已经回收过
             _trimTimer.Stop();
             _trimTimer.Start();
@@ -332,6 +412,7 @@ namespace DesktopDock
         public void CancelIdleTrim()
         {
             if (_trimTimer.Enabled) _trimTimer.Stop();
+            _idleSince = 0;
         }
 
         private void TrimTick(object sender, EventArgs e)
@@ -348,6 +429,7 @@ namespace DesktopDock
             for (int i = 0; i < _zones.Count; i++) _zones[i].Hide();
             Log.Write("检测到全屏应用，已挂起。");
             ReleaseMemory("全屏/游戏挂起");
+            ReleaseUi("全屏/游戏挂起");
         }
 
         public void Resume()
@@ -417,6 +499,19 @@ namespace DesktopDock
                 }
             };
             menu.Items.Add(sizeMenu);
+            ToolStripMenuItem edgeSideMenu = new ToolStripMenuItem("启用的边缘");
+            AddEdgeSide(edgeSideMenu, "双侧（左 + 右）", "both");
+            AddEdgeSide(edgeSideMenu, "仅左侧", "left");
+            AddEdgeSide(edgeSideMenu, "仅右侧", "right");
+            menu.Opening += delegate
+            {
+                for (int i = 0; i < edgeSideMenu.DropDownItems.Count; i++)
+                {
+                    ToolStripMenuItem mi = edgeSideMenu.DropDownItems[i] as ToolStripMenuItem;
+                    if (mi != null && mi.Tag != null) mi.Checked = ((string)mi.Tag) == Cfg.Edge;
+                }
+            };
+            menu.Items.Add(edgeSideMenu);
 
 
 
